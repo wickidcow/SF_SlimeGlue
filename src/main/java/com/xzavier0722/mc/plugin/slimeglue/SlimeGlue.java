@@ -31,6 +31,7 @@ public final class SlimeGlue extends JavaPlugin implements SlimefunAddon {
         instance = this;
         logger = new GlueLogger(getLogger());
         logger.i("====SlimeGlue Start====");
+        logger.i("Keeping the pieces together! | Original SlimeGlue by Xzavier0722 | Maintained by wickidcow");
         moduleManager = new CompatibilityModuleManager();
 
         logger.i("- Loading modules...");
