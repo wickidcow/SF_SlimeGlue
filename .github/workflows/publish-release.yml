@@ -1,0 +1,97 @@
+name: Publish explicitly approved SlimeGlue release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish a distinct new version from a verified master build'
+        type: boolean
+        required: true
+        default: false
+      confirm_version:
+        description: 'Exact new version'
+        type: string
+        required: true
+      expected_source_sha:
+        description: 'Reviewed current master commit'
+        type: string
+        required: true
+      build_run_id:
+        description: 'Successful exact-source master Build SlimeGlue Legacy run'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: slimeglue-immutable-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: '1.0.3'
+      OUTPUT_NAME: SF_SlimeGlue1.0.3.jar
+      EXPECTED_SOURCE: ${{ inputs.expected_source_sha }}
+      CONFIRM_VERSION: ${{ inputs.confirm_version }}
+      BUILD_RUN_ID: ${{ inputs.build_run_id }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate explicit version and successful exact-source build
+        id: gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_SOURCE" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$BUILD_RUN_ID" =~ ^[0-9]+$ ]]
+          test "$CONFIRM_VERSION" = "$VERSION"
+          test "$EXPECTED_SOURCE" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')" = "$EXPECTED_SOURCE"
+          grep -Fxq "version = '$VERSION'" build.gradle
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN_ID" > "$RUNNER_TEMP/run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN_ID/artifacts?per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          python3 scripts/verify_release_candidate.py receipt "$RUNNER_TEMP/run.json" "$RUNNER_TEMP/artifacts.json" >> "$GITHUB_OUTPUT"
+      - name: Download only the verified raw JAR
+        uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ inputs.build_run_id }}
+          github-token: ${{ github.token }}
+          artifact-ids: ${{ steps.gate.outputs.artifact_id }}
+          path: dist
+          skip-decompress: true
+      - name: Verify exact digest and complete Java 21 archive
+        env:
+          EXPECTED_DIGEST: ${{ steps.gate.outputs.digest }}
+          EXPECTED_SIZE: ${{ steps.gate.outputs.size }}
+        run: python3 scripts/verify_release_candidate.py jar "dist/$OUTPUT_NAME" "$EXPECTED_DIGEST" "$EXPECTED_SIZE" "$VERSION"
+      - name: Create only a distinct immutable release
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')" = "$EXPECTED_SOURCE"
+          for endpoint in "releases/tags/$TAG" "git/ref/tags/$TAG"; do
+            if gh api "repos/$GITHUB_REPOSITORY/$endpoint" >/dev/null 2>"$RUNNER_TEMP/absence.err"; then
+              echo "Refusing to reuse an existing tag or release" >&2
+              exit 1
+            elif ! grep -Fq 'HTTP 404' "$RUNNER_TEMP/absence.err"; then
+              cat "$RUNNER_TEMP/absence.err" >&2
+              exit 1
+            fi
+          done
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$EXPECTED_SOURCE" >/dev/null
+          gh release create "$TAG" "dist/$OUTPUT_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" --target "$EXPECTED_SOURCE" --title "SlimeGlue $VERSION" --notes-file "docs/releases/$VERSION.md"
+          mkdir -p verified-release
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$OUTPUT_NAME" --dir verified-release
+          cmp "dist/$OUTPUT_NAME" "verified-release/$OUTPUT_NAME"
