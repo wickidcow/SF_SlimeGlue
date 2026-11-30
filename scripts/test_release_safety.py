@@ -26,11 +26,12 @@ class ReleaseSafetyTest(unittest.TestCase):
         self.assertNotIn("softprops/action-gh-release", self.workflow)
 
     def test_build_artifact_remains_raw_versioned_java21_jar(self):
-        self.assertIn('OUTPUT_NAME: "SF_SlimeGlue1.0.2.jar"', self.workflow)
+        self.assertIn('OUTPUT_NAME: "SF_SlimeGlue1.0.3.jar"', self.workflow)
         self.assertIn("archive: false", self.workflow)
         self.assertIn("actions/upload-artifact@", self.workflow)
         self.assertIn("if-no-files-found: error", self.workflow)
-        self.assertIn("if max_major > 65:", self.workflow)
+        self.assertIn("if max_major == 0 or max_major > 65:", self.workflow)
+        self.assertIn("version = '1.0.3'", (ROOT / "build.gradle").read_text(encoding="utf-8"))
         self.assertIn("-PpaperApiVersion=1.21.11-R0.1-SNAPSHOT", self.workflow)
         self.assertIn("-PpaperTargetJvm=21", self.workflow)
 
