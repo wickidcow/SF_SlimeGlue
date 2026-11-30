@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 env:
-  LEGACY_ARTIFACT_VERSION: "1.0.2"
-  OUTPUT_NAME: "SF_SlimeGlue1.0.2.jar"
+  LEGACY_ARTIFACT_VERSION: "1.0.3"
+  OUTPUT_NAME: "SF_SlimeGlue1.0.3.jar"
 
 jobs:
   build:
@@ -90,7 +90,7 @@ jobs:
             unzip -p "$OUTPUT" plugin.yml | grep -Fq "version: ${LEGACY_ARTIFACT_VERSION}"
           python3 - <<'PY'
           import pathlib, struct, zipfile
-          jar = pathlib.Path('dist') / 'SF_SlimeGlue1.0.2.jar'
+          jar = pathlib.Path('dist') / 'SF_SlimeGlue1.0.3.jar'
           max_major = 0
           with zipfile.ZipFile(jar) as zf:
               for name in zf.namelist():
@@ -101,7 +101,7 @@ jobs:
                       continue
                   max_major = max(max_major, struct.unpack('>H', data[6:8])[0])
           print(f'{jar}: maximum class major version {max_major}')
-          if max_major > 65:
+          if max_major == 0 or max_major > 65:
               raise SystemExit('JAR contains classes newer than Java 21 bytecode')
           PY
           sha256sum "$OUTPUT"
