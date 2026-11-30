@@ -26,7 +26,7 @@ class ReleaseSafetyTest(unittest.TestCase):
         self.assertNotIn("softprops/action-gh-release", self.workflow)
 
     def test_build_artifact_remains_raw_versioned_java21_jar(self):
-        self.assertIn('OUTPUT_NAME: "SF_SlimeGlue1.0.1.jar"', self.workflow)
+        self.assertIn('OUTPUT_NAME: "SF_SlimeGlue1.0.2.jar"', self.workflow)
         self.assertIn("archive: false", self.workflow)
         self.assertIn("actions/upload-artifact@", self.workflow)
         self.assertIn("if-no-files-found: error", self.workflow)
@@ -36,7 +36,7 @@ class ReleaseSafetyTest(unittest.TestCase):
 
     def test_stable_263_compiles_without_replacing_supported_baselines(self):
         self.assertIn("26.2.build.112-stable", self.workflow)
-        self.assertIn("26.3.build.205-stable", self.workflow)
+        self.assertIn("26.3.build.270-stable", self.workflow)
         self.assertNotIn("26.3-rc-3.build.1-alpha", self.workflow)
         self.assertIn("Verify Paper 1.21.11 / Java 21 baseline", self.workflow)
 
