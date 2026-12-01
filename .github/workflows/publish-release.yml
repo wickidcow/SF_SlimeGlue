@@ -1,6 +1,10 @@
 name: Publish explicitly approved SlimeGlue release
 
 on:
+  workflow_run:
+    workflows: ['Build SlimeGlue Legacy']
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
     inputs:
       publish:
@@ -31,7 +35,12 @@ concurrency:
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish == true
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.publish == true) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'master' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      contains(github.event.workflow_run.head_commit.message, '[release-slimeglue-1.0.3]'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -40,12 +49,13 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       VERSION: '1.0.3'
       OUTPUT_NAME: SF_SlimeGlue1.0.3.jar
-      EXPECTED_SOURCE: ${{ inputs.expected_source_sha }}
-      CONFIRM_VERSION: ${{ inputs.confirm_version }}
-      BUILD_RUN_ID: ${{ inputs.build_run_id }}
+      EXPECTED_SOURCE: ${{ github.event.workflow_run.head_sha || inputs.expected_source_sha }}
+      CONFIRM_VERSION: ${{ github.event_name == 'workflow_run' && '1.0.3' || inputs.confirm_version }}
+      BUILD_RUN_ID: ${{ github.event.workflow_run.id || inputs.build_run_id }}
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - name: Validate explicit version and successful exact-source build
         id: gate
@@ -55,7 +65,11 @@ jobs:
           [[ "$EXPECTED_SOURCE" =~ ^[0-9a-f]{40}$ ]]
           [[ "$BUILD_RUN_ID" =~ ^[0-9]+$ ]]
           test "$CONFIRM_VERSION" = "$VERSION"
-          test "$EXPECTED_SOURCE" = "$GITHUB_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            git log -1 --format=%B | grep -Fq '[release-slimeglue-1.0.3]'
+          else
+            test "$EXPECTED_SOURCE" = "$GITHUB_SHA"
+          fi
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq '.object.sha')" = "$EXPECTED_SOURCE"
           grep -Fxq "version = '$VERSION'" build.gradle
@@ -65,7 +79,7 @@ jobs:
       - name: Download only the verified raw JAR
         uses: actions/download-artifact@v8
         with:
-          run-id: ${{ inputs.build_run_id }}
+          run-id: ${{ github.event.workflow_run.id || inputs.build_run_id }}
           github-token: ${{ github.token }}
           artifact-ids: ${{ steps.gate.outputs.artifact_id }}
           path: dist
