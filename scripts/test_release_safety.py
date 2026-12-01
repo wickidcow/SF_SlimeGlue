@@ -53,7 +53,8 @@ class ExplicitPublisherTest(unittest.TestCase):
         for required in ("workflow_dispatch:", "inputs.publish == true", "refs/heads/master", "expected_source_sha", "build_run_id", "skip-decompress: true", "verify_release_candidate.py receipt", "verify_release_candidate.py jar", "--verify-tag", "HTTP 404", 'cmp "dist/$OUTPUT_NAME"'):
             self.assertIn(required, w)
         self.assertNotIn("--clobber", w)
-        self.assertNotIn("workflow_run:", w)
+        for required in ("workflow_run:", "github.event.workflow_run.event == 'push'", "github.event.workflow_run.head_branch == 'master'", "github.event.workflow_run.conclusion == 'success'", "github.event.workflow_run.head_repository.full_name == github.repository", "contains(github.event.workflow_run.head_commit.message, '[release-slimeglue-1.0.3]')", "git log -1 --format=%B | grep -Fq '[release-slimeglue-1.0.3]'", "github.event.workflow_run.head_sha || inputs.expected_source_sha", "github.event.workflow_run.id || inputs.build_run_id"):
+            self.assertIn(required, w)
 
     def test_receipt_and_jar_reject_wrong_source_and_digest(self):
         import hashlib
