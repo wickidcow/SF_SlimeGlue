@@ -47,5 +47,44 @@ class ReleaseSafetyTest(unittest.TestCase):
         self.assertIn("pull_request:", self.workflow)
 
 
+class ExplicitPublisherTest(unittest.TestCase):
+    def test_separate_explicit_publisher_retains_read_only_build(self):
+        w = (ROOT / ".github/workflows/publish-release.yml").read_text(encoding="utf-8")
+        for required in ("workflow_dispatch:", "inputs.publish == true", "refs/heads/master", "expected_source_sha", "build_run_id", "skip-decompress: true", "verify_release_candidate.py receipt", "verify_release_candidate.py jar", "--verify-tag", "HTTP 404", 'cmp "dist/$OUTPUT_NAME"'):
+            self.assertIn(required, w)
+        self.assertNotIn("--clobber", w)
+        self.assertNotIn("workflow_run:", w)
+
+    def test_receipt_and_jar_reject_wrong_source_and_digest(self):
+        import hashlib
+        import sys
+        import tempfile
+        import zipfile
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from verify_release_candidate import receipt, verify_jar
+        source = "a" * 40
+        repo = "wickidcow/SF_SlimeGlue"
+        name = "SF_SlimeGlue1.0.3.jar"
+        run = dict(id=1, path=".github/workflows/gradle.yml", event="push", head_branch="master", head_sha=source, status="completed", conclusion="success", head_repository={"full_name": repo})
+        a = dict(id=2, name=name, expired=False, digest="sha256:"+"b"*64, size_in_bytes=42, workflow_run={"head_sha":source})
+        self.assertEqual(receipt(run, {"artifacts":[a]}, repo, source, "1", name), (2, "b"*64, 42))
+        for bad in ({"event":"pull_request"}, {"head_sha":"c"*40}, {"conclusion":"failure"}, {"path":".github/workflows/other.yml"}):
+            with self.assertRaises(ValueError):
+                receipt({**run, **bad}, {"artifacts":[a]}, repo, source, "1", name)
+        with self.assertRaises(ValueError):
+            receipt(run, {"artifacts":[a,a]}, repo, source, "1", name)
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder) / name
+            with zipfile.ZipFile(p, "w") as z:
+                z.writestr("plugin.yml", "name: SlimeGlue\nversion: '1.0.3'\n")
+                z.writestr("com/xzavier0722/mc/plugin/slimeglue/SlimeGlue.class", bytes.fromhex("cafebabe00000041"))
+            data = p.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            verify_jar(p, digest, len(data), "1.0.3")
+            for args in (("0"*64, len(data), "1.0.3"), (digest, len(data)+1, "1.0.3"), (digest, len(data), "1.0.2")):
+                with self.assertRaises(ValueError):
+                    verify_jar(p, *args)
+
+
 if __name__ == "__main__":
     unittest.main()
