@@ -12,14 +12,6 @@ public final class GuardPolicyTest {
         check(GuardPolicy.sameRegions(Set.of("a", "b"), Set.of("b", "a"), false));
         check(!GuardPolicy.sameRegions(Set.of("a"), Set.of("a", "b"), false));
         check(!GuardPolicy.sameRegions(Set.of("a"), Set.of("a"), true));
-        for (boolean bulk : new boolean[]{false, true}) {
-            check(!GuardPolicy.rejectSale(bulk, null, null, false));
-            check(GuardPolicy.rejectSale(bulk, null, "SF", true));
-            check(GuardPolicy.rejectSale(bulk, "SF", null, true));
-            check(GuardPolicy.rejectSale(bulk, "SF", "OTHER", true));
-            check(GuardPolicy.rejectSale(bulk, "SF", "SF", false));
-            check(GuardPolicy.rejectSale(bulk, "SF", "SF", true) == bulk);
-        }
         int[][] sides = {{0,-1,1,0},{1,0,0,1},{0,1,-1,0},{-1,0,0,-1}};
         for (int[] side : sides) {
             check(GuardPolicy.partnerX(true, side[1]) == side[2]);

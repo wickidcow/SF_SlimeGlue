@@ -6,7 +6,6 @@ depend: [ Slimefun ]
 softdepend:
   - Towny
   - WorldGuard
-  - ShopGUIPlus
   - Kingdoms
   - Quickshop
   - QuickShop-Hikari

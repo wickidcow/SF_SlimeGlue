@@ -10,7 +10,12 @@ See the [1.0.5 configuration, commands, guard behavior and staging checks](docs/
 
 SlimeGlue bridges Slimefun automation and protection behavior with other plugins so Slimefun machines and Androids respect protections and special blocks created by those plugins.
 
-Current upstream compatibility modules include:
+For example, Cargo can move items between ordinary chests while leaving a player’s QuickShop-Hikari stock alone. Use `/slimeglue status` to see which integrations are running.
+
+## Supported integrations
+
+- **Towny** checks whether a Cargo node reaches across a plot boundary.
+- **WorldGuard** checks region boundaries and chest-access denials for Cargo.
 
 - **KingdomsX** — prevents Slimefun Androids from breaking protected kingdom blocks, structures, and turrets.
 - **Magic** — prevents Androids from breaking Magic fake blocks and avoids the related item-duplication behavior.

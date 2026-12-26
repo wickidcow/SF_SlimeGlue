@@ -13,11 +13,6 @@ final class GuardPolicy {
         return !denied && from.equals(to);
     }
 
-    static boolean rejectSale(boolean bulk, String expected, String actual, boolean similar) {
-        if (expected == null && actual == null) return false;
-        return bulk || expected == null || !expected.equals(actual) || !similar;
-    }
-
     static int partnerX(boolean left, int facingZ) { return left ? -facingZ : facingZ; }
     static int partnerZ(boolean left, int facingX) { return left ? facingX : -facingX; }
 }
