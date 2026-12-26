@@ -17,6 +17,8 @@ final class ProtectionRegistration {
         this.logger = logger;
     }
 
+    boolean finished() { return finished; }
+
     /** Returns true when the caller should stop scheduling attempts. */
     boolean attempt() {
         if (finished) {

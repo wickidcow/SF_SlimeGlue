@@ -11,18 +11,22 @@ public class SlimefunCompListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onCargoOperation(CargoOperationEvent e) {
-        var l = e.getTarget().getLocation();
-        v("onCargoOperation: " + l);
-        for (var each : SlimeGlue.moduleManager().getProtectionHandlers()) {
-            if (each instanceof IBlockProtectionHandler handler && !handler.canCargoAccessBlock(l)) {
+        try {
+            var manager = SlimeGlue.moduleManager();
+            var target = e.getTarget().getLocation();
+            if (!manager.allowsCargo(e.getNode().getLocation(), target)) {
                 e.setCancelled(true);
                 return;
             }
+            for (var each : manager.getProtectionHandlers()) {
+                if (each instanceof IBlockProtectionHandler handler && !handler.canCargoAccessBlock(target)) {
+                    e.setCancelled(true);
+                    return;
+                }
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            e.setCancelled(true);
+            SlimeGlue.moduleManager().fault("Cargo", failure);
         }
     }
-
-    private void v(String msg) {
-        SlimeGlue.logger().v("[SlimefunCompListener]: " + msg);
-    }
-
 }

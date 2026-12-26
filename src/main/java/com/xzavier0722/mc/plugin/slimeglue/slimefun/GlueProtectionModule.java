@@ -29,6 +29,10 @@ public class GlueProtectionModule implements ProtectionModule {
 
     @Override
     public boolean hasPermission(OfflinePlayer p, Location l, Interaction interaction) {
+        if (SlimeGlue.moduleManager().shopUnavailable()
+                && (interaction == Interaction.BREAK_BLOCK || interaction == Interaction.INTERACT_BLOCK)) {
+            return false;
+        }
         switch (interaction) {
             case BREAK_BLOCK:
                 for (var each : SlimeGlue.moduleManager().getProtectionHandlers()) {

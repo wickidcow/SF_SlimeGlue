@@ -4,6 +4,9 @@ main: com.xzavier0722.mc.plugin.slimeglue.SlimeGlue
 api-version: '1.21'
 depend: [ Slimefun ]
 softdepend:
+  - Towny
+  - WorldGuard
+  - ShopGUIPlus
   - Kingdoms
   - Quickshop
   - QuickShop-Hikari
@@ -12,3 +15,12 @@ softdepend:
 authors: [ Xzavier0722, wickidcow ]
 description: Slimefun Legacy compatibility bridge for other Minecraft plugins
 website: https://github.com/wickidcow/SF_SlimeGlue
+commands:
+  slimeglue:
+    description: Inspect SlimeGlue integration and protection status
+    usage: /slimeglue <status|doctor>
+    permission: slimeglue.admin
+permissions:
+  slimeglue.admin:
+    description: Read SlimeGlue status and diagnostics
+    default: op

@@ -4,6 +4,8 @@
 
 This fork is maintained for the Slimefun Legacy ecosystem and is used on [AlbionMC.com](https://albionmc.com/).
 
+See the [1.0.5 configuration, commands, guard behavior and staging checks](docs/releases/1.0.5.md).
+
 ## What SlimeGlue does
 
 SlimeGlue bridges Slimefun automation and protection behavior with other plugins so Slimefun machines and Androids respect protections and special blocks created by those plugins.
@@ -35,10 +37,10 @@ The plugin keeps the normal plugin name `SlimeGlue` so Slimefun Legacy's existin
 The finished server JAR is written to:
 
 ```text
-build/libs/SF_SlimeGlue_Legacy_v1.0.0.jar
+build/libs/SF_SlimeGlue1.0.5.jar
 ```
 
-GitHub Actions builds every pull request and push to `master`. The workflow uploads `SF_SlimeGlue_Legacy_v1.0.0.jar` directly with artifact archiving disabled, so the download is the raw `.jar`, not a ZIP wrapper. Version tags (`v*`) also publish that same raw JAR as a GitHub Release asset.
+GitHub Actions builds branches and pull requests. Publication requires an explicitly approved successful master build.
 
 ## Credits
 
