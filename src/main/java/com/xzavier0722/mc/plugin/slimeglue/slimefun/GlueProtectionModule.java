@@ -11,9 +11,15 @@ import org.bukkit.plugin.Plugin;
 
 public class GlueProtectionModule implements ProtectionModule {
 
+    private boolean loaded;
+
     @Override
     public void load() {
+        loaded = true;
+    }
 
+    public boolean isLoaded() {
+        return loaded;
     }
 
     @Override

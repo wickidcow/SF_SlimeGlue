@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 env:
-  LEGACY_ARTIFACT_VERSION: "1.0.3"
-  OUTPUT_NAME: "SF_SlimeGlue1.0.3.jar"
+  LEGACY_ARTIFACT_VERSION: "1.0.4"
+  OUTPUT_NAME: "SF_SlimeGlue1.0.4.jar"
 
 jobs:
   build:
@@ -46,6 +46,12 @@ jobs:
             src/main/java/com/xzavier0722/mc/plugin/slimeglue/module/QuickShopVersion.java \
             scripts/java-tests/QuickShopVersionTest.java
           java -cp "$test_classes" com.xzavier0722.mc.plugin.slimeglue.module.QuickShopVersionTest
+
+      - name: Verify protection startup and failure handling
+        run: |
+          test_classes="$(mktemp -d)"
+          javac --release 21 -d "$test_classes" src/main/java/com/xzavier0722/mc/plugin/slimeglue/ProtectionRegistration.java scripts/java-tests/ProtectionRegistrationTest.java
+          java -cp "$test_classes" com.xzavier0722.mc.plugin.slimeglue.ProtectionRegistrationTest
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -90,7 +96,7 @@ jobs:
             unzip -p "$OUTPUT" plugin.yml | grep -Fq "version: ${LEGACY_ARTIFACT_VERSION}"
           python3 - <<'PY'
           import pathlib, struct, zipfile
-          jar = pathlib.Path('dist') / 'SF_SlimeGlue1.0.3.jar'
+          jar = pathlib.Path('dist') / 'SF_SlimeGlue1.0.4.jar'
           max_major = 0
           with zipfile.ZipFile(jar) as zf:
               for name in zf.namelist():

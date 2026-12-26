@@ -36,7 +36,9 @@ public class CompatibilityModuleManager {
             return;
         }
 
-        load(module);
+        if (load(module)) {
+            disabledModules.remove(pluginName);
+        }
     }
 
     public void unload(String pluginName) {
@@ -67,17 +69,16 @@ public class CompatibilityModuleManager {
 
     private boolean load(ACompatibilityModule module) {
         String name = module.getCompatibilityPluginName();
-        SlimeGlue.logger().i("Loading compatibility module for " + name);
         Plugin plugin = SlimeGlue.instance().getServer().getPluginManager().getPlugin(name);
 
         if (plugin == null || !plugin.isEnabled()) {
-            SlimeGlue.logger().w("Plugin " + name + " is not installed or enabled, module ignored.");
             return false;
         }
 
         try {
             module.enable(plugin);
             enabledModules.put(name, module);
+            SlimeGlue.logger().i("Enabled compatibility module for " + name);
             return true;
         } catch (Throwable e) {
             SlimeGlue.logger().e("Exception thrown while loading the compatibility module for " + name);

@@ -18,7 +18,6 @@ import io.github.thebusybiscuit.slimefun4.libraries.dough.protection.ProtectionM
 import org.bukkit.plugin.java.JavaPlugin;
 
 import javax.annotation.Nonnull;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public final class SlimeGlue extends JavaPlugin implements SlimefunAddon {
 
@@ -47,21 +46,14 @@ public final class SlimeGlue extends JavaPlugin implements SlimefunAddon {
             loadCompOnlyFeatures();
         }
 
-        logger.i("- Registering protection module...");
-        if (!registerSfProtectionModule()) {
-            logger.w("- Failed to register protection module, schedule the retry task after the server started.");
-            AtomicInteger counter = new AtomicInteger();
+        ProtectionRegistration registration = new ProtectionRegistration(
+                this::registerSfProtectionModule, getLogger());
+        if (!registration.attempt()) {
             getServer().getScheduler().runTaskTimer(this, task -> {
-                if (registerSfProtectionModule()) {
-                    logger.i("Protection module is registered!");
-                    task.cancel();
-                    return;
-                }
-                if (counter.getAndIncrement() >= 10) {
-                    logger.e("Failed to register the slimefun protection module, some function may not work properly");
+                if (registration.attempt()) {
                     task.cancel();
                 }
-            }, 1, 20);
+            }, 1L, 20L);
         }
 
         logger.i("- SlimeGlue Started!");
@@ -109,8 +101,10 @@ public final class SlimeGlue extends JavaPlugin implements SlimefunAddon {
         if (pm == null) {
             return false;
         }
-        pm.registerModule(getServer().getPluginManager(), "SlimeGlue", (p) -> new GlueProtectionModule());
-        return true;
+        // Legacy can return without invoking the factory if the plugin is unavailable.
+        GlueProtectionModule module = new GlueProtectionModule();
+        pm.registerModule(getServer().getPluginManager(), getName(), plugin -> module);
+        return module.isLoaded();
     }
 
     private boolean isCompSlimefun() {
