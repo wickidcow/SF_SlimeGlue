@@ -11,6 +11,7 @@ import com.xzavier0722.mc.plugin.slimeglue.module.QuickShopHikariModule;
 import com.xzavier0722.mc.plugin.slimeglue.module.LocketteProModule;
 import com.xzavier0722.mc.plugin.slimeglue.module.MagicModule;
 import com.xzavier0722.mc.plugin.slimeglue.module.QuickShopModule;
+import com.xzavier0722.mc.plugin.slimeglue.module.ValhallaModule;
 import com.xzavier0722.mc.plugin.slimeglue.slimefun.GlueProtectionModule;
 import io.github.thebusybiscuit.slimefun4.api.SlimefunAddon;
 import io.github.thebusybiscuit.slimefun4.implementation.Slimefun;
@@ -105,6 +106,7 @@ public final class SlimeGlue extends JavaPlugin implements SlimefunAddon {
         configure(new QuickShopModule());
         configure(new QuickShopHikariModule());
         configure(new LocketteProModule());
+        configure(new ValhallaModule());
         configure(new CargoBoundary("Towny"));
         configure(new CargoBoundary("WorldGuard"));
     }
