@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 env:
-  LEGACY_ARTIFACT_VERSION: "1.0.6"
-  OUTPUT_NAME: "SF_SlimeGlue1.0.6.jar"
+  LEGACY_ARTIFACT_VERSION: "1.0.7"
+  OUTPUT_NAME: "SF_SlimeGlue1.0.7.jar"
 
 jobs:
   build:
@@ -56,6 +56,8 @@ jobs:
           java -cp "$test_classes" com.xzavier0722.mc.plugin.slimeglue.module.GuardPolicyTest
           javac --release 21 -d "$test_classes" src/main/java/com/xzavier0722/mc/plugin/slimeglue/module/PlacementWindow.java scripts/java-tests/PlacementWindowTest.java
           java -cp "$test_classes" com.xzavier0722.mc.plugin.slimeglue.module.PlacementWindowTest
+          javac --release 21 -d "$test_classes" src/main/java/com/xzavier0722/mc/plugin/slimeglue/module/QuestPolicy.java scripts/java-tests/QuestPolicyTest.java
+          java -cp "$test_classes" com.xzavier0722.mc.plugin.slimeglue.module.QuestPolicyTest
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
@@ -100,7 +102,7 @@ jobs:
             unzip -p "$OUTPUT" plugin.yml | grep -Fq "version: ${LEGACY_ARTIFACT_VERSION}"
           python3 - <<'PY'
           import pathlib, struct, zipfile
-          jar = pathlib.Path('dist') / 'SF_SlimeGlue1.0.6.jar'
+          jar = pathlib.Path('dist') / 'SF_SlimeGlue1.0.7.jar'
           max_major = 0
           with zipfile.ZipFile(jar) as zf:
               for name in zf.namelist():

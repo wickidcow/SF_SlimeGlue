@@ -4,7 +4,7 @@
 
 This fork is maintained for the Slimefun Legacy ecosystem and is used on [AlbionMC.com](https://albionmc.com/).
 
-See the [1.0.6 ValhallaMMO checks](docs/releases/1.0.6.md) and [1.0.5 configuration, commands, guard behavior and staging checks](docs/releases/1.0.5.md).
+See the [1.0.7 ODailyQuests checks](docs/releases/1.0.7.md), [1.0.6 ValhallaMMO checks](docs/releases/1.0.6.md) and [1.0.5 configuration, commands, guard behavior and staging checks](docs/releases/1.0.5.md).
 
 ## What SlimeGlue does
 
@@ -14,6 +14,7 @@ For example, Cargo can move items between ordinary chests while leaving a player
 
 ## Supported integrations
 
+- **ODailyQuests** filters recycled Slimefun pickups and ineligible crafts before they award progress.
 - **ValhallaMMO** treats Block Placer output as placed blocks for mining XP and bonus drops.
 - **Towny** checks whether a Cargo node reaches across a plot boundary.
 - **WorldGuard** checks region boundaries and chest-access denials for Cargo.

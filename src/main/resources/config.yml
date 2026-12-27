@@ -1,6 +1,7 @@
 # Restart after editing. Only installed plugins are activated.
 # Disabling a bridge removes its SlimeGlue protections.
 integrations:
+  ODailyQuests: true
   ValhallaMMO: true
   Towny: true
   WorldGuard: true
