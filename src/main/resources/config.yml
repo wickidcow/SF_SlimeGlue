@@ -3,8 +3,6 @@
 integrations:
   ODailyQuests: true
   ValhallaMMO: true
-  Towny: true
-  WorldGuard: true
   QuickShop-Hikari: true
   Quickshop: true
   Magic: true

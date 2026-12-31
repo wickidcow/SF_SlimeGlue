@@ -20,7 +20,6 @@ import io.github.thebusybiscuit.slimefun4.libraries.dough.protection.ProtectionM
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
-import com.xzavier0722.mc.plugin.slimeglue.module.CargoBoundary;
 import com.xzavier0722.mc.plugin.slimeglue.api.ACompatibilityModule;
 import java.util.List;
 
@@ -109,8 +108,6 @@ public final class SlimeGlue extends JavaPlugin implements SlimefunAddon {
         configure(new QuickShopHikariModule());
         configure(new LocketteProModule());
         configure(new ValhallaModule());
-        configure(new CargoBoundary("Towny"));
-        configure(new CargoBoundary("WorldGuard"));
     }
 
     private void configure(ACompatibilityModule module) {
@@ -147,8 +144,7 @@ public final class SlimeGlue extends JavaPlugin implements SlimefunAddon {
         if (doctor) {
             if (!active) sender.sendMessage("Check Legacy protection startup and restart after resolving errors.");
             if (!cargo) sender.sendMessage("Cargo guards require Slimefun Legacy compatibility events.");
-            if (moduleManager.cargoUnavailable()) sender.sendMessage("Cargo paused. Restore unavailable guards and restart.");
-            if (moduleManager.shopUnavailable()) sender.sendMessage("Hikari unavailable. Block break and interaction paused.");
+            if (moduleManager.shopUnavailable()) sender.sendMessage("Hikari unavailable. Cargo, block breaking and interaction paused.");
             moduleManager.faults().forEach((name, cause) -> sender.sendMessage(
                     name + " failed since startup (" + cause + "). Check the first warning in the server log."));
             sender.sendMessage("Read-only checks. No shop, inventory or permission tests performed.");

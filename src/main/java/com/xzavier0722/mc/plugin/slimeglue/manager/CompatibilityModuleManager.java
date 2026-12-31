@@ -5,11 +5,7 @@ import com.xzavier0722.mc.plugin.slimeglue.api.ACompatibilityModule;
 import com.xzavier0722.mc.plugin.slimeglue.api.listener.IListener;
 import com.xzavier0722.mc.plugin.slimeglue.api.listener.SubscriptionType;
 import com.xzavier0722.mc.plugin.slimeglue.api.protection.IProtectionHandler;
-import com.xzavier0722.mc.plugin.slimeglue.module.CargoBoundary;
-import com.xzavier0722.mc.plugin.slimeglue.module.ContainerBlocks;
-import org.bukkit.Location;
 import org.bukkit.plugin.Plugin;
-import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -26,8 +22,6 @@ public class CompatibilityModuleManager {
     private final Map<String, String> states = new LinkedHashMap<>();
     private final Map<String, String> faults = new ConcurrentHashMap<>();
     private volatile Set<IProtectionHandler> handlers = Set.of();
-    private volatile List<CargoBoundary> boundaries = List.of();
-    private volatile boolean cargoUnavailable;
     private volatile boolean shopUnavailable;
 
     public void fault(String name, Throwable failure) {
@@ -40,7 +34,7 @@ public class CompatibilityModuleManager {
     public Map<String, String> states() { return Map.copyOf(states); }
     public Map<String, String> faults() { return Map.copyOf(faults); }
     public boolean shopUnavailable() { return shopUnavailable; }
-    public boolean cargoUnavailable() { return cargoUnavailable; }
+    public boolean cargoUnavailable() { return shopUnavailable; }
 
     public void off(String name) { states.put(name, "off"); }
 
@@ -101,31 +95,7 @@ public class CompatibilityModuleManager {
         Set<IProtectionHandler> all = new HashSet<>();
         enabledModules.values().forEach(module -> all.addAll(module.getProtectionHandlers()));
         handlers = Set.copyOf(all);
-        boundaries = enabledModules.values().stream().filter(CargoBoundary.class::isInstance)
-                .map(CargoBoundary.class::cast).toList();
         shopUnavailable = "unavailable".equals(states.get("QuickShop-Hikari"));
-        cargoUnavailable = shopUnavailable || "unavailable".equals(states.get("Towny"))
-                || "unavailable".equals(states.get("WorldGuard"));
-    }
-
-    public boolean allowsCargo(Location node, Location target) {
-        if (cargoUnavailable) return false;
-        var checks = boundaries;
-        if (checks.isEmpty()) return true;
-        String name = "Container";
-        try {
-            Location partner = ContainerBlocks.partner(target);
-            for (var check : checks) {
-                name = check.getCompatibilityPluginName();
-                if (!check.allows(node, target) || (partner != null && !check.allows(node, partner))) return false;
-            }
-            return true;
-        } catch (ContainerBlocks.Unavailable ignored) {
-            return false;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-            fault(name, failure);
-            return false;
-        }
     }
 
     private boolean load(ACompatibilityModule module) {

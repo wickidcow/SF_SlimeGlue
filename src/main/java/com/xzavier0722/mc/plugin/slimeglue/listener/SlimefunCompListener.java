@@ -13,11 +13,11 @@ public class SlimefunCompListener implements Listener {
     public void onCargoOperation(CargoOperationEvent e) {
         try {
             var manager = SlimeGlue.moduleManager();
-            var target = e.getTarget().getLocation();
-            if (!manager.allowsCargo(e.getNode().getLocation(), target)) {
+            if (manager.cargoUnavailable()) {
                 e.setCancelled(true);
                 return;
             }
+            var target = e.getTarget().getLocation();
             for (var each : manager.getProtectionHandlers()) {
                 if (each instanceof IBlockProtectionHandler handler && !handler.canCargoAccessBlock(target)) {
                     e.setCancelled(true);
