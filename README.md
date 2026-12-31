@@ -4,7 +4,7 @@
 
 This fork is maintained for the Slimefun Legacy ecosystem and is used on [AlbionMC.com](https://albionmc.com/).
 
-See the [1.0.7 ODailyQuests checks](docs/releases/1.0.7.md), [1.0.6 ValhallaMMO checks](docs/releases/1.0.6.md) and [1.0.5 configuration, commands, guard behavior and staging checks](docs/releases/1.0.5.md).
+See the [1.0.8 Cargo changes](docs/releases/1.0.8.md), [1.0.7 ODailyQuests checks](docs/releases/1.0.7.md), [1.0.6 ValhallaMMO checks](docs/releases/1.0.6.md) and [1.0.5 historical release notes](docs/releases/1.0.5.md).
 
 ## What SlimeGlue does
 
@@ -12,13 +12,12 @@ SlimeGlue bridges Slimefun automation and protection behavior with other plugins
 
 For example, Cargo can move items between ordinary chests while leaving a player’s QuickShop-Hikari stock alone. Use `/slimeglue status` to see which integrations are running.
 
+Land claims and region permissions are managed by the server’s protection plugins. SlimeGlue does not enforce claim boundaries on automated Cargo routes. Verify guest access and the physical reach of public Cargo networks before opening a server.
+
 ## Supported integrations
 
 - **ODailyQuests** filters recycled Slimefun pickups and ineligible crafts before they award progress.
 - **ValhallaMMO** treats Block Placer output as placed blocks for mining XP and bonus drops.
-- **Towny** checks whether a Cargo node reaches across a plot boundary.
-- **WorldGuard** checks region boundaries and chest-access denials for Cargo.
-
 - **KingdomsX** — prevents Slimefun Androids from breaking protected kingdom blocks, structures, and turrets.
 - **Magic** — prevents Androids from breaking Magic fake blocks and avoids the related item-duplication behavior.
 - **QuickShop / QuickShop-Hikari** — prevents Slimefun automation from breaking protected shop containers.
@@ -44,7 +43,7 @@ The plugin keeps the normal plugin name `SlimeGlue` so Slimefun Legacy's existin
 The finished server JAR is written to:
 
 ```text
-build/libs/SF_SlimeGlue1.0.5.jar
+build/libs/SF_SlimeGlue1.0.8.jar
 ```
 
 GitHub Actions builds branches and pull requests. Publication requires an explicitly approved successful master build.

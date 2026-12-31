@@ -6,8 +6,6 @@ depend: [ Slimefun ]
 softdepend:
   - ODailyQuests
   - ValhallaMMO
-  - Towny
-  - WorldGuard
   - Kingdoms
   - Quickshop
   - QuickShop-Hikari
